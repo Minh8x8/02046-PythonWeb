@@ -1,8 +1,8 @@
 # To-dos API
 
 A FastAPI application using Uvicorn, SQLAlchemy 2, Alembic, and PostgreSQL.
-The assignment is implemented as a REST API; interactive Swagger documentation
-is the client interface, not a separate frontend.
+Includes a lightweight, responsive HTML/CSS/JavaScript UI served by FastAPI.
+There is no separate frontend server, Node.js dependency, or build step.
 
 ## Design
 
@@ -37,6 +37,7 @@ app/
   queries.py       Shared ownership queries and database error handling
   cli.py           Safe administrator bootstrap
   routers/         Authentication, users, companies, tasks
+  static/          Browser UI, stylesheet, and API client
 alembic/           Versioned PostgreSQL schema migrations
 tests/             PostgreSQL-backed API and migration tests
 ```
@@ -85,13 +86,38 @@ The admin command prompts for a password and confirmation; there is no default
 admin account. With an existing PostgreSQL server, create the database and role,
 set `DATABASE_URL`, and skip the Docker command.
 
-Open **http://127.0.0.1:8000/docs** for Swagger or
+Open **http://127.0.0.1:8000/** for the application, **/docs** for Swagger or
 **http://127.0.0.1:8000/redoc** for ReDoc.
 The OpenAPI document is at `/openapi.json`.
 
 Alternatively, with [uv](https://docs.astral.sh/uv/), use
 `uv sync --locked --extra dev` and `uv run` in place of the virtualenv executable
 prefix. The committed `uv.lock` captures the verified dependency versions.
+
+## Browser UI
+
+- Sign in with a username/email, or create a regular user account.
+- Create, edit, and delete tasks; set status, priority, and an optional company.
+- Search and filter tasks with paginated results.
+- Read companies; administrators can create, edit, and delete them.
+- Administrators can list users, change active/admin flags, and delete users.
+  The UI does not offer destructive changes to your own administrator account.
+- API errors are displayed in the page or the editing dialog.
+
+The UI uses the same-origin `/api/v1` endpoints; backend permissions still
+enforce access regardless of which controls are visible. JWTs are stored in
+`sessionStorage` for the current browser tab, survive reloads, and are removed
+on sign-out or an expired session. Sign-out clears this tab's token; it does not
+revoke the JWT on the server. User-provided content is rendered as text, not HTML.
+
+For WSL, keep using the same Uvicorn command:
+
+```bash
+export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/todos-api"
+uv run --locked uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Open **http://localhost:8000/** in your Windows browser. No extra UI setup is needed.
 
 ## API routes
 

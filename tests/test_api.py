@@ -473,3 +473,16 @@ def test_openapi_and_liveness(client: TestClient) -> None:
     assert f"{PREFIX}/tasks" in document["paths"]
     oauth = document["components"]["securitySchemes"]["OAuth2PasswordBearer"]
     assert oauth["flows"]["password"]["tokenUrl"] == f"{PREFIX}/auth/token"
+
+
+def test_browser_ui_and_assets_are_public(client: TestClient) -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'id="login-form"' in response.text
+    assert 'src="/static/app.js"' in response.text
+    assert 'href="/static/styles.css"' in response.text
+    for asset in ("app.js", "styles.css"):
+        assert client.get(f"/static/{asset}").status_code == 200
+    assert client.get("/static/missing.js").status_code == 404
+    assert client.get("/static/../config.py").status_code == 404

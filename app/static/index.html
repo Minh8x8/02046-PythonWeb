@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#187568">
+  <title>To-dos | Your everyday workspace</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="To-dos home"><span class="brand-mark">T</span>To-dos</a>
+    <div class="header-actions">
+      <a href="/docs" target="_blank" rel="noopener">API docs <span aria-hidden="true">&#8599;</span></a>
+      <span id="account" hidden></span>
+      <button id="logout" class="secondary small" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <p id="startup" class="loading">Opening your workspace...</p>
+
+    <section id="auth" class="auth-layout" hidden>
+      <div class="welcome">
+        <span class="eyebrow">A LITTLE FOCUS GOES A LONG WAY</span>
+        <h1>Make room for<br>what matters.</h1>
+        <p>Your tasks, your priorities, one clear workspace. Turn a busy day into a list you can actually finish.</p>
+        <div class="preview" aria-hidden="true">
+          <span class="preview-label">TODAY'S PLAN</span>
+          <div><span class="check done">&#10003;</span><span>Find your focus</span><span class="preview-badge">Done</span></div>
+          <div><span class="check"></span><span>Build something great</span><span class="preview-badge">In progress</span></div>
+          <div><span class="check"></span><span>Celebrate the small wins</span></div>
+        </div>
+        <p class="welcome-footnote">Simple by design. Productive by nature.</p>
+      </div>
+
+      <div class="auth-card">
+        <h2 id="auth-title">Welcome back</h2>
+        <p id="auth-description" class="muted">Sign in to pick up where you left off.</p>
+        <form id="login-form">
+          <label>Username or email<input name="username" autocomplete="username" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="primary full" type="submit">Sign in</button>
+        </form>
+        <form id="register-form" hidden>
+          <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <label>Username<input name="username" autocomplete="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9_]+" required></label>
+          <p class="field-help">Use letters, numbers, and underscores.</p>
+          <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+          <button class="primary full" type="submit">Create account</button>
+        </form>
+        <button id="auth-toggle" class="text-button full">New here? Create an account</button>
+      </div>
+    </section>
+
+    <section id="workspace" hidden>
+      <div class="workspace-heading">
+        <div><span class="eyebrow">YOUR WORKSPACE</span><h1 id="view-title">My tasks</h1><p id="view-description" class="muted"></p></div>
+        <button id="create" class="primary">+ New task</button>
+      </div>
+      <nav class="view-nav" aria-label="Workspace sections">
+        <button data-view="tasks" aria-current="page">Tasks</button>
+        <button data-view="companies">Companies</button>
+        <button data-view="users" data-admin hidden>Users</button>
+      </nav>
+
+      <form id="filters" class="filter-bar">
+        <label class="search-label"><span class="sr-only">Search</span><input id="search" type="search" placeholder="Search tasks..." maxlength="200"></label>
+        <label data-task-filter><span class="sr-only">Filter by status</span><select id="status-filter">
+          <option value="">All statuses</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option>
+        </select></label>
+        <label data-task-filter><span class="sr-only">Filter by priority</span><select id="priority-filter">
+          <option value="">All priorities</option><option value="low">Low priority</option><option value="medium">Medium priority</option><option value="high">High priority</option>
+        </select></label>
+        <button type="submit" class="secondary">Apply filters</button>
+      </form>
+
+      <div id="results" class="results" aria-live="polite" aria-busy="false"></div>
+      <div class="pagination">
+        <span id="page-info" class="muted"></span>
+        <div><button id="previous" class="secondary small" disabled>Previous</button><button id="next" class="secondary small" disabled>Next</button></div>
+      </div>
+    </section>
+  </main>
+  <footer>A little less busy. A little more done.</footer>
+
+  <dialog id="task-dialog" aria-labelledby="task-title">
+    <form id="task-form">
+      <h2 id="task-title">New task</h2>
+      <label>Summary<input name="summary" maxlength="200" required></label>
+      <label>Description<textarea name="description" rows="3" maxlength="5000"></textarea></label>
+      <div class="form-row">
+        <label>Status<select name="status"><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></select></label>
+        <label>Priority<select name="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+      </div>
+      <label>Company <span class="muted">(optional)</span><select name="company_id"><option value="">No company</option></select></label>
+      <p class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="submit" class="primary">Save task</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="company-dialog" aria-labelledby="company-title">
+    <form id="company-form">
+      <h2 id="company-title">New company</h2>
+      <label>Name<input name="name" maxlength="200" required></label>
+      <label>Description<textarea name="description" rows="3" maxlength="5000"></textarea></label>
+      <div class="form-row">
+        <label>Mode<select name="mode"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+        <label>Rating (0-5)<input name="rating" type="number" min="0" max="5" step="any" value="0" required></label>
+      </div>
+      <p class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button type="submit" class="primary">Save company</button></div>
+    </form>
+  </dialog>
+
+  <template id="card-template">
+    <article class="item-card">
+      <div class="item-heading"><h2></h2><div class="badges"></div></div>
+      <p class="item-description"></p>
+      <div class="item-footer"><span class="item-meta"></span><div class="item-actions"></div></div>
+    </article>
+  </template>
+</body>
+</html>
