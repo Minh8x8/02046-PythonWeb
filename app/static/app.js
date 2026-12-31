@@ -20,6 +20,14 @@ function message(text, error = false, dialog = null) {
   target.classList.toggle("error", error);
 }
 
+function showAuthMode(registering) {
+  $("#register-form").hidden = !registering;
+  $("#login-form").hidden = registering;
+  $("#auth-title").textContent = registering ? "A fresh start" : "Welcome back";
+  $("#auth-description").textContent = registering ? "Create your account and make yourself at home." : "Sign in to pick up where you left off.";
+  $("#auth-toggle").textContent = registering ? "Already have an account? Sign in" : "New here? Create an account";
+}
+
 function resetSession() {
   loadVersion += 1;
   state.token = null;
@@ -31,6 +39,9 @@ function resetSession() {
   $("#account").hidden = true;
   $("#logout").hidden = true;
   $("#startup").hidden = true;
+  showAuthMode(false);
+  $("#login-form").reset();
+  $("#register-form").reset();
   $("#results").replaceChildren();
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
 }
@@ -289,12 +300,7 @@ function openCompany(company = null) {
 }
 
 $("#auth-toggle").addEventListener("click", () => {
-  const registering = $("#register-form").hidden;
-  $("#register-form").hidden = !registering;
-  $("#login-form").hidden = registering;
-  $("#auth-title").textContent = registering ? "A fresh start" : "Welcome back";
-  $("#auth-description").textContent = registering ? "Create your account and make yourself at home." : "Sign in to pick up where you left off.";
-  $("#auth-toggle").textContent = registering ? "Already have an account? Sign in" : "New here? Create an account";
+  showAuthMode($("#register-form").hidden);
   message("");
 });
 
@@ -327,7 +333,6 @@ $("#register-form").addEventListener("submit", (event) => {
 
 $("#logout").addEventListener("click", () => {
   resetSession();
-  if (!$("#register-form").hidden) $("#auth-toggle").click();
   message("You have signed out.");
 });
 
